@@ -44,8 +44,15 @@ export function getLatestSuggestion(db: Db, market: Market): SuggestionView | nu
     .orderBy(desc(suggestions.id))
     .limit(1)
     .get();
-  if (!s) return null;
+  return s ? toView(db, s) : null;
+}
 
+export function getSuggestion(db: Db, id: number): SuggestionView | null {
+  const s = db.select().from(suggestions).where(eq(suggestions.id, id)).get();
+  return s ? toView(db, s) : null;
+}
+
+function toView(db: Db, s: typeof suggestions.$inferSelect): SuggestionView {
   const lines: SuggestionLineView[] = db
     .select({ line: suggestionLines, stock: stocks })
     .from(suggestionLines)
