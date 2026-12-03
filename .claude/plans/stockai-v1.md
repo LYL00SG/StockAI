@@ -996,4 +996,8 @@ Never cut the budget property test, the template fallback or the 127.0.0.1 bindi
 
 ## AMENDMENTS
 
-- (none)
+- 2026-12-03 — **S1 and S2 results (see `spikes/RESULTS.md`):**
+  - S1=go. The Go endpoint and headers in this plan work as written. Raise the Go writer timeout in 1A.4 from 60 s to **120 s**, because a 25-item call takes 25–36 s. The prompt must ask for plain language with no raw numbers.
+  - S2=adopt `mcp-yahoo-finance` 0.2.0. The raw response (`adjusted:false`) already carries `Adj Close`, so **one call per symbol is enough**: map `close = Close` and `adjClose = Adj Close`. This replaces the two-calls-per-symbol design in 1A.1 and 1A.5 and halves the first refresh (57 calls, not 114).
+  - Keep the daily `1y` fetch for every symbol, because adjusted history is rewritten after dividends and splits. Fetch `5y` on the first run.
+  - Record keys: `Date, Open, High, Low, Close, Adj Close, Volume, Dividends, Stock Splits`, with `Date` as `YYYY-MM-DD`.

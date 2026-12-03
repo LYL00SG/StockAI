@@ -2,7 +2,15 @@
 
 ## S1: OpenCode Go endpoint
 
-**Status: not run by Engineer B.** Engineer A holds the Go key, so Engineer A runs `spikes/s1-go.ts` (0B.1) and records `S1=go` or `S1=template` here.
+**Decision: `S1=go`.** Run by Engineer A (key owner) on Windows, Node v24.16.0, 2026-12-03, with `npx tsx spikes/s1-go.ts`.
+
+- **Endpoint that works:** `https://opencode.ai/inference/go/openai/v1/chat/completions`, via the `openai` SDK with `baseURL: 'https://opencode.ai/inference/go/openai/v1'`. The `/zen/go/...` path was not needed.
+- **Model:** `deepseek-v4.1-flash`.
+- **Headers sent:** `User-Agent: stockai/0.1.0` and `x-opencode-session: ses_stockai_spike`. The server accepted both, so a custom `ses_...` string works.
+- **Result:** one batched 25-stock call returned valid JSON for 25/25 tickers on the first attempt (parsed, one entry per ticker, each text at most 200 chars). No 401/403, so the Regions setting is on.
+- **Latency:** **25–36 s** for the 25-item batch (two runs, both 25/25). The reasoning model is slow, so the writer's timeout must be well above that: use **120 s** instead of the plan's 60 s. The first refresh is still bounded by Yahoo, not by this call.
+- **Quality note for the prompt (1A.4):** the replies mostly restated the raw numbers ("close 100, SMA50 98, SMA200 95...") instead of plain language. The real prompt must say "no raw numbers, no jargon, explain what it means for a casual trader in one sentence".
+- **Not checked:** whether the Go terms allow this use (PRD R1, an email to OpenCode support) and the real free-tier or plan limits.
 
 ## S2: Yahoo MCP data (`mcp-yahoo-finance` 0.2.0)
 
