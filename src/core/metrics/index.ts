@@ -1,5 +1,7 @@
 import type { Db } from '../db/client';
 import type { Market } from '../types';
+import { computeMetrics } from './compute';
+import { loadMetricsInput } from './metrics-repo';
 
 export interface Metrics {
   followThrough: number | null;
@@ -11,13 +13,6 @@ export interface Metrics {
   tradeOutcome: Record<number, number | null>;
 }
 
-// TODO Track A (1A.8): real implementation. Signature is frozen.
-export function getMetrics(_db: Db, _market: Market): Metrics {
-  return {
-    followThrough: null,
-    missedGain: null,
-    guardrail: { followedRet: null, indexRet: null, pass: null },
-    whatIf: {},
-    tradeOutcome: {},
-  };
+export function getMetrics(db: Db, market: Market): Metrics {
+  return computeMetrics(loadMetricsInput(db, market));
 }

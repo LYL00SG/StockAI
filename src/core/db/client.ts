@@ -6,13 +6,21 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as schema from './schema';
 
-export type Db = BetterSQLite3Database<typeof schema>;
+export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
 
 const g = globalThis as unknown as { __stockaiDbs?: Map<string, Db> };
 
+/**
+ * Explicit path, else STOCKAI_DB_PATH, else data/stockai.db. Empty strings count as unset:
+ * `.env.example` ships `STOCKAI_DB_PATH=` and SQLite would treat '' as a throwaway temp database.
+ */
+export function resolveDbPath(path?: string, env: Record<string, string | undefined> = process.env): string {
+  return path || env.STOCKAI_DB_PATH || join(process.cwd(), 'data', 'stockai.db');
+}
+
 /** Singleton per path (survives Next hot reload). Migrations run synchronously on first open. */
 export function getDb(path?: string): Db {
-  const dbPath = path ?? process.env.STOCKAI_DB_PATH ?? join(process.cwd(), 'data', 'stockai.db');
+  const dbPath = resolveDbPath(path);
   const dbs = (g.__stockaiDbs ??= new Map());
   const existing = dbs.get(dbPath);
   if (existing) return existing;

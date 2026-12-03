@@ -15,7 +15,7 @@ export function addTradingDays(days: string[], from: string, n: number): string 
 }
 
 /** Market-local date (YYYY-MM-DD) and HH:MM for an instant. */
-function localParts(tz: string, now: Date): { date: string; time: string } {
+export function localParts(tz: string, now: Date): { date: string; time: string } {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: tz,
     year: 'numeric',
