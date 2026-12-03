@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "stockai-copy",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["STOCKAI_DB_PATH=data/walkthrough.db", "STOCKAI_AI_ENABLED=false", "npm", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "stockai",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    },
+    {
       "name": "stockai-fake",
       "runtimeExecutable": "env",
       "runtimeArgs": ["STOCKAI_DB_PATH=data/fake.db", "STOCKAI_AI_ENABLED=false", "npm", "run", "dev"],

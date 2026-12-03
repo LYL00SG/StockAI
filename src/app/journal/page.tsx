@@ -31,7 +31,8 @@ export default async function JournalPage() {
         <h2 id="record-heading" className="text-base font-semibold">
           Record a trade
         </h2>
-        <RecordTradeForm market={market} stocks={stocks} pending={pending} today={marketLocalDate(market, new Date())} />
+        {/* key resets the form (selected stock, prices) when the market is switched in the nav */}
+        <RecordTradeForm key={market} market={market} stocks={stocks} pending={pending} today={marketLocalDate(market, new Date())} />
       </section>
 
       <section aria-labelledby="recs-heading" className="space-y-3">

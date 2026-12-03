@@ -18,7 +18,8 @@ export default async function SuggestPage() {
             Give a budget, a risk level and a market. Only stocks labelled Buy get money, and the total never goes over your budget.
           </p>
         </div>
-        <SuggestForm currentMarket={market} />
+        {/* key resets the form's own state when the market is switched in the nav */}
+        <SuggestForm key={market} currentMarket={market} />
       </section>
       {latest ? (
         <section aria-labelledby="latest-heading" className="space-y-3">
