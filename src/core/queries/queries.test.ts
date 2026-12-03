@@ -9,7 +9,6 @@ import { getChart } from './chart';
 import { getDashboard, getLabelChangesSinceLastVisit, getStockRows, SPARKLINE_BARS } from './dashboard';
 import { getJournal } from './journal';
 import { getLatestSuggestion } from './suggestion';
-import { templateReason } from './template-fallback';
 import { getLastVisit, markVisited } from './visit';
 
 // The real getMetrics belongs to Track A (1A.8). Mock it so these tests only check OUR read model.
@@ -48,34 +47,6 @@ function addRichSnapshot(ticker: string, tradeDate: string, label: 'buy' | 'hold
     .where(and(eq(labelSnapshots.stockId, stockIdOf(db, ticker)), eq(labelSnapshots.tradeDate, tradeDate)))
     .run();
 }
-
-describe('templateReason (local fallback)', () => {
-  const base = { ticker: 'AAPL', name: 'Apple', score: 3 };
-
-  it('uses the two strongest signals and the verdict', () => {
-    const text = templateReason({ ...base, label: 'buy', signals: signals() });
-    expect(text).toBe('Price is above its 50- and 200-day averages and it is up 8% over 3 months. Looks like a buy.');
-  });
-
-  it('describes a downtrend', () => {
-    const text = templateReason({
-      ...base,
-      label: 'sell',
-      signals: signals({ trend: -2, momentum: -1, values: { ...signals().values, ret63: -0.15 } }),
-    });
-    expect(text).toBe('Price is below its 50- and 200-day averages and it is down 15% over 3 months. Better to avoid or exit.');
-  });
-
-  it('is never empty, even with no signal at all', () => {
-    const text = templateReason({ ...base, label: 'hold', signals: signals({ trend: 0, momentum: 0 }) });
-    expect(text).toBe('No strong signal either way. Best to hold.');
-  });
-
-  it('is deterministic', () => {
-    const input = { ...base, label: 'buy' as const, signals: signals() };
-    expect(templateReason(input)).toBe(templateReason(input));
-  });
-});
 
 describe('getStockRows / getDashboard', () => {
   it('lists only listed, non-index stocks of the market', () => {
@@ -130,7 +101,7 @@ describe('getStockRows / getDashboard', () => {
     db.insert(reasonCache).values({ stockId: id, tradeDate: '2026-12-01', text: 'Stale words.', source: 'ai' }).run();
     let row = getStockRows(db, 'US').find((r) => r.ticker === 'AAPL')!;
     expect(row.reason.source).toBe('template');
-    expect(row.reason.text).toContain('Looks like a buy');
+    expect(row.reason.text).toMatch(/^Buy: /);
 
     db.delete(reasonCache).run();
     row = getStockRows(db, 'US').find((r) => r.ticker === 'AAPL')!;

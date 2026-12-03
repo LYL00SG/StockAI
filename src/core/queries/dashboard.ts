@@ -7,7 +7,7 @@ import { getHoldings, heldStockIds, type HoldingsSummary } from '../journal/hold
 import { marketLocalDate } from '../journal/local-date';
 import type { SignalBreakdown, Label, Market } from '../types';
 import { MARKET_META } from '../types';
-import { templateReason } from './template-fallback';
+import { templateReason } from '../reasons/template';
 import { getLastVisit } from './visit';
 
 export const SPARKLINE_BARS = 63;

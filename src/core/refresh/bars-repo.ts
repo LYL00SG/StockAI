@@ -1,5 +1,5 @@
 import { and, asc, eq, lte } from 'drizzle-orm';
-import type { Db } from '../db/client';
+import { clientOf, type Db } from '../db/client';
 import { dailyBars, settings } from '../db/schema';
 import type { Bar } from '../types';
 
@@ -7,7 +7,7 @@ import type { Bar } from '../types';
 export function upsertBars(db: Db, stockId: number, bars: Bar[]): void {
   if (bars.length === 0) return;
   // One prepared statement in one transaction: ~70k rows on the first 5y fetch is too slow row-by-row via the query builder.
-  const sqlite = db.$client;
+  const sqlite = clientOf(db);
   const stmt = sqlite.prepare(
     `INSERT INTO daily_bars (stock_id, date, open, high, low, close, adj_close, volume)
      VALUES (@stockId, @date, @open, @high, @low, @close, @adjClose, @volume)

@@ -6,7 +6,10 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as schema from './schema';
 
-export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
+export type Db = BetterSQLite3Database<typeof schema>;
+
+/** The underlying better-sqlite3 handle (for prepared statements). Present on every db from getDb(). */
+export const clientOf = (db: Db): Database.Database => (db as unknown as { $client: Database.Database }).$client;
 
 const g = globalThis as unknown as { __stockaiDbs?: Map<string, Db> };
 
