@@ -30,6 +30,8 @@ export interface StockRow {
   /** Trade date the label belongs to. */
   labelDate: string | null;
   score: number | null;
+  /** The numbers behind the label (trend, momentum, RSI, volatility), when the snapshot has them. */
+  signals: SignalBreakdown | null;
   reason: { text: string; source: 'ai' | 'template' };
 }
 
@@ -96,6 +98,7 @@ export function getStockRows(db: Db, market: Market): StockRow[] {
       .get();
 
     let reason: StockRow['reason'];
+    const signals = snap ? parseSignals(snap.signals) : null;
     if (!snap) {
       reason = { text: NOT_ENOUGH_HISTORY, source: 'template' };
     } else {
@@ -104,7 +107,6 @@ export function getStockRows(db: Db, market: Market): StockRow[] {
       if (cached && cached.tradeDate === snap.tradeDate && cached.text.trim()) {
         reason = { text: cached.text, source: cached.source === 'ai' ? 'ai' : 'template' };
       } else {
-        const signals = parseSignals(snap.signals);
         const fallback = signals
           ? templateReason({ ticker: s.ticker, name: s.name, label: snap.label as Label, score: snap.score, signals })
           : `Rule-based ${snap.label} label.`;
@@ -124,6 +126,7 @@ export function getStockRows(db: Db, market: Market): StockRow[] {
       label: snap ? (snap.label as Label) : null,
       labelDate: snap?.tradeDate ?? null,
       score: snap?.score ?? null,
+      signals,
       reason,
     };
   });
