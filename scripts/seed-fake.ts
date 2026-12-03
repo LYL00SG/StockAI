@@ -4,8 +4,6 @@
 // Real fixtures: AAPL, MSFT, 1155.KL, 5347.KL, ^GSPC, ^KLSE (fixtures/yahoo/*-raw.json).
 // Every other stock is FAKE: the AAPL (US) or 1155.KL (MY) series scaled and wobbled.
 // Labels, reasons and trades are FAKE too. Do not trust any number from this database.
-//
-// Aiyoh, why I must pretend to be stock market, I only know how to make kopi... but okay lah, can.
 import { readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { and, eq } from 'drizzle-orm';

@@ -1,7 +1,5 @@
 // Holdings are CALCULATED from trades, never stored (ARCHITECTURE "calculated, not stored").
 // Cost basis uses the average-cost method. Relative imports only (the MCP server runs this under tsx).
-//
-// Aiyoh, average cost again... sell half then cost basis must halve also, I keep confusing myself leh.
 import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { dailyBars, stocks, trades } from '../db/schema';

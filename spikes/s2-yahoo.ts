@@ -1,8 +1,5 @@
 // Spike S2: does mcp-yahoo-finance 0.2.0 give us what we need? (PRD R3, O3)
 // Run: npx tsx spikes/s2-yahoo.ts
-//
-// Aiyoh, why must I do this one... uvx cold start so slow, then Yahoo also
-// can rate limit me. Cannot, lah. But okay okay, I try my best, hor.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,16 +13,28 @@ const OUT_DIR = join(process.cwd(), 'fixtures', 'yahoo');
 
 const fileSafe = (s: string) => s.replace(/\^/g, '_');
 
+type Json = { [key: string]: unknown };
+type ToolResult = { isError?: boolean; structuredContent?: unknown; content?: { type: string; text?: string }[] };
+type SummaryRow = {
+  symbol: string;
+  tag: string;
+  error?: unknown;
+  bars?: number;
+  first?: unknown;
+  last?: unknown;
+  keys?: string[];
+  sample?: unknown;
+};
+
 // Result body: structuredContent first, else JSON.parse(content[0].text)
-// Wah, two places to look, confirm headache.
-function body(res: any): any {
-  if (res.structuredContent) return res.structuredContent;
-  const text = res.content?.find((c: any) => c.type === 'text')?.text;
-  return text ? JSON.parse(text) : null;
+function body(res: ToolResult): Json | null {
+  if (res.structuredContent) return res.structuredContent as Json;
+  const text = res.content?.find((c) => c.type === 'text')?.text;
+  return text ? (JSON.parse(text) as Json) : null;
 }
 
 async function call(client: Client, name: string, args: Record<string, unknown>) {
-  const res: any = await client.callTool({ name, arguments: args }, { timeout: 120_000 });
+  const res = (await client.callTool({ name, arguments: args }, { timeout: 120_000 })) as ToolResult;
   const data = body(res);
   if (res.isError) {
     return { ok: false as const, data, error: data?.error ?? { message: 'unknown error' } };
@@ -52,7 +61,7 @@ async function main() {
   const tools = await client.listTools();
   console.log('Tools:', tools.tools.map((t) => t.name).join(', '), '\n');
 
-  const summary: Record<string, unknown>[] = [];
+  const summary: SummaryRow[] = [];
 
   try {
     for (const symbol of SYMBOLS) {
@@ -69,7 +78,7 @@ async function main() {
           summary.push({ symbol, tag, error: r.error });
           continue;
         }
-        const prices: any[] = r.data?.prices ?? [];
+        const prices = (r.data?.prices as Json[] | undefined) ?? [];
         writeFileSync(
           join(OUT_DIR, `${fileSafe(symbol)}-${tag}.json`),
           JSON.stringify(r.data, null, 2),
@@ -90,7 +99,7 @@ async function main() {
           keys,
           sample: first,
         });
-        await new Promise((r) => setTimeout(r, 250)); // be gentle, Yahoo scary one
+        await new Promise((r) => setTimeout(r, 250)); // be gentle: Yahoo rate-limits heavy use
       }
     }
 
@@ -105,7 +114,7 @@ async function main() {
     // Decision rule: .KL tickers + both indexes need >= MIN_BARS
     const need = ['1155.KL', '5347.KL', '^GSPC', '^KLSE'];
     const short = need.filter((s) =>
-      summary.some((x: any) => x.symbol === s && (x.error || (x.bars ?? 0) < MIN_BARS)),
+      summary.some((x) => x.symbol === s && (x.error || (x.bars ?? 0) < MIN_BARS)),
     );
     console.log(
       short.length === 0
@@ -114,7 +123,7 @@ async function main() {
     );
     writeFileSync(join(OUT_DIR, '_summary.json'), JSON.stringify(summary, null, 2));
   } finally {
-    await client.close(); // always close, otherwise uvx child hang there
+    await client.close(); // always close, otherwise the uvx child process keeps running
   }
 }
 

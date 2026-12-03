@@ -1,8 +1,6 @@
 // Builds a suggestion from today's labels and saves it (PRD stories 1, 5, 9).
 // Reads labels, prices and settings from the DB; the money maths is the pure buildPortfolio.
 // Relative imports only.
-//
-// Aiyoh, so many steps just to answer "what to buy"... but at least it never over budget, so can sleep.
 import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { dailyBars, labelSnapshots, stocks, suggestionLines, suggestions } from '../db/schema';

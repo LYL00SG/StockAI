@@ -18,7 +18,16 @@ npm run dev       # http://127.0.0.1:3000
 
 The app binds to `127.0.0.1` only. There is no login, so do not expose it to your network.
 
-Copy `.env.example` to `.env.local` for the optional settings. `OPENCODE_GO_API_KEY` stays on the server and is never sent to the browser. Set `STOCKAI_AI_ENABLED=false` to use fixed-text reasons only.
+### First run
+
+1. Copy `.env.example` to `.env.local` (it is gitignored). On Windows PowerShell: `Copy-Item .env.example .env.local`.
+2. Put your OpenCode Go key in `OPENCODE_GO_API_KEY`, with no quotes. It stays on the server and is never sent to the browser. Leave `STOCKAI_DB_PATH` empty to use `data/stockai.db`.
+3. No key, or no wish to use the AI? Set `STOCKAI_AI_ENABLED=false` and the app shows fixed-text reasons instead.
+4. Open http://127.0.0.1:3000. The first open fetches about 5 years of prices for 57 symbols and writes the reasons, which takes a couple of minutes (the first `uvx` run also downloads the Yahoo server). Later opens skip the price fetch until the next market close.
+
+DeepSeek V4.1 Flash only works after the OpenCode account owner turns on **Settings, Privacy, Regions: Global** in the OpenCode console.
+
+Shell commands in this README use bash syntax. On Windows, run them in Git Bash, or translate `VAR=x cmd` to `$env:VAR='x'; cmd` in PowerShell.
 
 | Command | What it does |
 |---|---|

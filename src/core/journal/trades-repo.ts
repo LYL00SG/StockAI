@@ -1,8 +1,5 @@
 // recordTrade is THE single write path for trades: the UI and MCP `log_trade` both call it (PRD story 10).
 // Relative imports only. No stdout writes (the MCP server uses stdout for the protocol).
-//
-// Aiyoh, so many rules for one trade... date cannot future, sell cannot more than hold, link cannot before rec.
-// Mark Lee only want to write down "I bought 1 share" mah. But okay, okay, do already.
 import { and, asc, eq, isNull, lte, or, gte } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../db/client';

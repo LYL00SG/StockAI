@@ -1,8 +1,6 @@
 // Real implementations (Track B). Signatures were frozen in Phase 0; `updateRecommendationStatuses`
 // only gained an OPTIONAL 4th argument (`now`), so Track A's 3-argument calls still work.
 // Relative imports only.
-//
-// Aiyoh, "ignored" must wait until the deadline day really finish, cannot simply mark first, later user trade then how?
 import { and, asc, desc, eq, inArray, lt } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { dailyBars, labelSnapshots, recommendations, stocks, trades } from '../db/schema';

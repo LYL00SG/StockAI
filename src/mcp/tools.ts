@@ -5,8 +5,6 @@
 //  - NEVER write to stdout (console.log, process.stdout): stdout carries the MCP protocol. Use console.error.
 //  - NEVER import from src/app, or anything that imports 'server-only' or the Go writer.
 //  - This server only reads SQLite. It never calls Yahoo or the AI; a missing reason falls back to the template.
-//
-// Aiyoh, "never write to stdout" ah... Mark Lee habit is always console.log one, now must change liao.
 import { z } from 'zod';
 import type { Db } from '../core/db/client';
 import { StockAiError } from '../core/errors';

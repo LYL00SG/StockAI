@@ -1,7 +1,5 @@
 // Pure portfolio builder (1B.2). No DB, no I/O: plain objects in, plain objects out.
 // Relative imports only, so tsx can run it without path aliases.
-//
-// Aiyoh, so many rounding steps, one wrong floor and the whole budget bocor. Must be careful, hor.
 import { StockAiError } from '../errors';
 import { MICRO, SECTOR_WARN_BP, type FeeRule, type Label, type RiskParams } from '../types';
 
@@ -52,7 +50,6 @@ export interface BuildResult {
 
 // qty * price * 100 must stay under 2^53. With qty in micro-shares that means
 // budget (minor) * MICRO < 9e15, so cap the budget at 1e9 minor units (10 million major units).
-// Eh, if somebody have more than 10 million budget, go find a real advisor lah.
 export const MAX_BUDGET_MINOR = 1_000_000_000;
 
 function validate(input: BuildInput): void {

@@ -1,6 +1,6 @@
 import { TrackButton } from "@/components/track-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SuggestionView } from "@/core/queries/suggestion";
 import { formatBp, formatDate, formatMoney, formatPct, formatPrice, formatQty } from "@/lib/format";
