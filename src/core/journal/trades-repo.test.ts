@@ -5,7 +5,7 @@ import { recommendations, suggestionLines, suggestions, trades } from '../db/sch
 import { StockAiError } from '../errors';
 import { getHoldings } from './holdings';
 import { addRec, makeTestDb, stockIdOf } from './test-db';
-import { recordTrade, trackSuggestionLine, type TradeInput } from './trades-repo';
+import { logTrade, recordTrade, trackSuggestionLine, type LogTradeInput, type TradeInput } from './trades-repo';
 
 // 2026-12-03 10:00 UTC = 05:00 in New York, 18:00 in Kuala Lumpur: "today" is 2026-12-03 in both.
 const NOW = new Date('2026-12-03T10:00:00Z');
@@ -205,5 +205,55 @@ describe('trackSuggestionLine', () => {
 
   it('throws for an unknown line', () => {
     expect(() => trackSuggestionLine(db, 12345)).toThrowError(expect.objectContaining({ code: 'NOT_FOUND' }));
+  });
+});
+
+describe('logTrade (the shared front door for the form and MCP log_trade)', () => {
+  const log = (over: Partial<LogTradeInput> = {}, now = NOW) =>
+    logTrade(db, { ticker: 'AAPL', side: 'buy', quantity: 2, price: 100, date: '2026-12-01', source: 'app', ...over }, now);
+  const row = (id: number) => db.select().from(trades).where(eq(trades.id, id)).get()!;
+
+  it('converts shares to micro-shares exactly, including awkward floats', () => {
+    for (const [q, micro] of [[37.5, 37_500_000], [0.1, 100_000], [1.1, 1_100_000], [0.3, 300_000], [0.000001, 1], [123.456789, 123_456_789]] as const) {
+      expect(row(log({ quantity: q }).tradeId).qtyMicro).toBe(micro);
+    }
+  });
+
+  it('rejects more than 6 decimals, zero, negative and non-numbers', () => {
+    expect(() => log({ quantity: 1.0000001 })).toThrow(/6 decimal/);
+    expect(() => log({ quantity: 0 })).toThrow(/more than 0/);
+    expect(() => log({ quantity: -1 })).toThrow(/more than 0/);
+    expect(() => log({ quantity: Number.NaN })).toThrow(/more than 0/);
+  });
+
+  it('converts the fee from major to minor units, default 0, and rejects negatives', () => {
+    expect(row(log({ fee: 1.5 }).tradeId).feeMinor).toBe(150);
+    expect(row(log({ fee: 0.29 }).tradeId).feeMinor).toBe(29);
+    expect(row(log().tradeId).feeMinor).toBe(0);
+    expect(() => log({ fee: -1 })).toThrow(/Fee/);
+  });
+
+  it('defaults the date to today in the stock\'s own market', () => {
+    // 2026-12-03 20:00 UTC: already 2026-12-04 in Kuala Lumpur, still 2026-12-03 in New York
+    const late = new Date('2026-12-03T20:00:00Z');
+    expect(row(log({ ticker: '1155.KL', date: undefined }, late).tradeId).date).toBe('2026-12-04');
+    expect(row(log({ ticker: 'MSFT', date: undefined }, late).tradeId).date).toBe('2026-12-03');
+  });
+
+  it('unknown ticker without a date still gives a clear error', () => {
+    expect(() => log({ ticker: 'NOPE', date: undefined })).toThrowError(expect.objectContaining({ code: 'UNKNOWN_TICKER' }));
+  });
+
+  it('creates the same row as recordTrade does, apart from the source (PRD story 10)', () => {
+    const viaLog = row(log({ ticker: '1155.KL', quantity: 37.5, price: 10.28, fee: 1.2, source: 'mcp' }).tradeId);
+    const viaRecord = row(recordTrade(db, { ticker: '1155.KL', side: 'buy', qtyMicro: 37_500_000, price: 10.28, date: '2026-12-01', feeMinor: 120, source: 'app' }, NOW).tradeId);
+    const strip = ({ id, createdAt, source, ...rest }: typeof viaLog) => rest; // eslint-disable-line @typescript-eslint/no-unused-vars
+    expect(strip(viaLog)).toEqual(strip(viaRecord));
+    expect(viaLog.source).toBe('mcp');
+  });
+
+  it('links to a recommendation like recordTrade does', () => {
+    const recId = addRec(db, 'AAPL');
+    expect(log({ date: '2026-12-02' })).toMatchObject({ recommendationId: recId, status: 'followed' });
   });
 });

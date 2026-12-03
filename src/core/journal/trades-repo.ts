@@ -8,7 +8,7 @@ import { z } from 'zod';
 import type { Db } from '../db/client';
 import { recommendations, stocks, suggestionLines, suggestions, trades } from '../db/schema';
 import { StockAiError } from '../errors';
-import type { Market, RecStatus } from '../types';
+import { MICRO, type Market, type RecStatus } from '../types';
 import { heldQtyMicro } from './holdings';
 import { marketLocalDate } from './local-date';
 
@@ -128,6 +128,63 @@ export function recordTrade(db: Db, rawInput: TradeInput, now: Date = new Date()
 
     return { tradeId: trade.id, recommendationId: rec?.id ?? null, status };
   });
+}
+
+/** Human units in, as typed in the UI or sent by MCP `log_trade`: shares, price and fee in major units. */
+export interface LogTradeInput {
+  ticker: string;
+  side: 'buy' | 'sell';
+  /** Shares, fractions allowed, up to 6 decimal places. */
+  quantity: number;
+  /** Price per share, major units. */
+  price: number;
+  /** YYYY-MM-DD. Defaults to today in the stock's own market. */
+  date?: string;
+  /** Fee for the whole trade, major units. Defaults to 0. */
+  fee?: number;
+  recommendationId?: number | null;
+  source: 'app' | 'mcp';
+}
+
+/**
+ * The friendly front door to recordTrade, shared by the journal form and MCP `log_trade` (PRD story 10):
+ * converts shares to micro-shares and the fee to minor units, fills in today's date, then calls recordTrade,
+ * so both entry points create identical rows.
+ */
+export function logTrade(db: Db, input: LogTradeInput, now: Date = new Date()): RecordTradeResult {
+  const { quantity, fee = 0 } = input;
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || quantity <= 0) {
+    throw new StockAiError('VALIDATION', 'Quantity must be more than 0.');
+  }
+  const qtyMicro = Math.round(quantity * MICRO);
+  if (Math.abs(quantity * MICRO - qtyMicro) > 1e-3) {
+    throw new StockAiError('VALIDATION', 'Quantity can have at most 6 decimal places.');
+  }
+  if (typeof fee !== 'number' || !Number.isFinite(fee) || fee < 0) {
+    throw new StockAiError('VALIDATION', 'Fee cannot be negative.');
+  }
+
+  let date = input.date;
+  if (!date) {
+    const stock = db.select().from(stocks).where(eq(stocks.ticker, String(input.ticker).trim())).get();
+    if (!stock) throw new StockAiError('UNKNOWN_TICKER', `Unknown ticker "${input.ticker}".`);
+    date = marketLocalDate(stock.market as Market, now);
+  }
+
+  return recordTrade(
+    db,
+    {
+      ticker: input.ticker,
+      side: input.side,
+      qtyMicro,
+      price: input.price,
+      date,
+      feeMinor: Math.round(fee * 100),
+      recommendationId: input.recommendationId ?? null,
+      source: input.source,
+    },
+    now,
+  );
 }
 
 /**

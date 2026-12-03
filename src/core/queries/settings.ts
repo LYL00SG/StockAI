@@ -1,7 +1,7 @@
 // Settings reads and writes: fee rule per market, risk-level overrides. Keys: fee:US, fee:MY, risk:<level>.
-import { eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { settings } from '../db/schema';
+import { settings, stocks } from '../db/schema';
 import { StockAiError } from '../errors';
 import { RISK_DEFAULTS, type FeeRule, type Market, type RiskLevel, type RiskParams } from '../types';
 
@@ -47,6 +47,32 @@ export function setFeeRule(db: Db, market: Market, rule: unknown): FeeRule {
   const parsed = parseFeeRule(rule);
   writeJson(db, `fee:${market}`, parsed);
   return parsed;
+}
+
+export interface MarketStock {
+  ticker: string;
+  name: string;
+  sector: string;
+  onList: boolean;
+}
+
+/** Every seeded stock of a market (indexes excluded), in seed order. For the trade form and the Settings page. */
+export function listMarketStocks(db: Db, market: Market): MarketStock[] {
+  return db
+    .select()
+    .from(stocks)
+    .where(and(eq(stocks.market, market), eq(stocks.isIndex, false)))
+    .orderBy(asc(stocks.id))
+    .all()
+    .map((s) => ({ ticker: s.ticker, name: s.name, sector: s.sector, onList: s.onList }));
+}
+
+/** Puts a seeded stock on or off the short list. Adding brand-new tickers is out of scope for v1. */
+export function setStockOnList(db: Db, ticker: string, onList: boolean): void {
+  const stock = db.select().from(stocks).where(eq(stocks.ticker, ticker)).get();
+  if (!stock) throw new StockAiError('UNKNOWN_TICKER', `Unknown ticker "${ticker}".`);
+  if (stock.isIndex) throw new StockAiError('VALIDATION', `${ticker} is an index and cannot be put on the list.`);
+  db.update(stocks).set({ onList }).where(eq(stocks.id, stock.id)).run();
 }
 
 /** Risk parameters: the PRD defaults, with any saved override (`risk:<level>`) merged on top. */

@@ -48,8 +48,9 @@ describe('buildPortfolio: money never goes over budget (PRD story 1)', () => {
             expect(l.qtyMicro).toBeGreaterThan(0);
             expect(l.costMinor).toBeGreaterThan(0);
             expect(l.weightBp).toBeLessThanOrEqual(risk.maxPerStockBp);
-            // Rounded down: the shares really cost no more than we say
-            expect((l.qtyMicro * l.price * 100) / MICRO).toBeLessThanOrEqual(l.costMinor);
+            // Rounded down: the shares really cost no more than we say. The tiny tolerance is float noise only
+            // (the builder multiplies as qty * (price * 100), here it is (qty * price) * 100).
+            expect((l.qtyMicro * l.price * 100) / MICRO).toBeLessThanOrEqual(l.costMinor + 1e-6);
           }
         },
       ),
