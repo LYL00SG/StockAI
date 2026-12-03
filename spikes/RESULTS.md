@@ -70,4 +70,16 @@ The `.KL` series already held a bar dated 2026-12-03 while `marketStatus` was `R
 
 ## S3: label sanity
 
-Owned by Track A (`scripts/label-sanity.ts`, 1A.7). Not yet run.
+**Result: FAIL on 2 of 3 checks. Thresholds were NOT tuned (user decision: sanity check only; full sweep deferred).** Run by Engineer A on 2026-12-03 with `npx tsx scripts/label-sanity.ts`: 54 stocks with enough history (the 55th is a recent listing), last ~2 years replayed, 27,051 observations.
+
+| Check | Result | Value |
+|---|---|---|
+| Median label run ≥ 10 trading days | **FAIL** | 5 days |
+| No label above 70% of observations | PASS | buy 42.9%, hold 35.4%, sell 21.7% |
+| Avg 20-day forward return: buy ≥ hold and sell | **FAIL** | buy 1.20%, hold 1.10%, sell 2.40% |
+
+What this means:
+- **Labels flip too often** even with the hysteresis band: the typical label lasts about a week, but the PRD targets weeks to months. A casual trader would see churn.
+- **Buy has not beaten sell** over this window. Two years is one market regime, so this is a warning, not proof the rule is wrong.
+- **Architecture decision rule for S3** says to fall back to the simple trend rule (buy if price > 50-day > 200-day average, sell if the reverse). Not done yet: it needs the user's call because it changes the shipped rule.
+- Flat or noisy series tend toward `sell` because ties and tiny dips count as bearish (`close > sma50` and `sma50 > sma200` are strict comparisons). Worth a look in the threshold sweep.
