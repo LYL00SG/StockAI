@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "stockai": {
+      "command": "npx",
+      "args": ["tsx", "src/mcp/server.ts"],
+      "env": {
+        "STOCKAI_DB_PATH": "data/stockai.db"
+      }
+    }
+  }
+}
