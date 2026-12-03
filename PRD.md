@@ -1,6 +1,8 @@
 # StockAI: Product Requirements (v1)
 
-Status: **signed off** · Date: 2026-12-03 · Owner: Low Yee Lei
+Status: **signed off, v1 built** · Date: 2026-12-03 · Owner: Low Yee Lei
+
+> **Scope note (2026-12-03):** StockAI is a course group project. The real-world trial in this PRD (the 4-week run, the follow-through target, the stop rule and the friends test) is **out of scope**. Those parts are kept below as the original intent. The app still computes the metrics in §7 so they can be shown in a demo.
 
 StockAI is a personal assistant for a casual trader. It turns a crowded stock screen into a short list. Each stock in the list is labelled buy, hold or sell, with a plain-language reason. From a budget, a risk level and a market, it suggests a portfolio. It also keeps a journal of what you actually did, so you can see whether following the advice paid off.
 
@@ -27,7 +29,7 @@ StockAI is a personal assistant for a casual trader. It turns a crowded stock sc
 6. Later, the journal shows whether you followed each recommendation and what the other choice would have returned.
 
 ### Evidence
-So far this is **your own experience only**. It's an assumption, not validated (see §8, Q3).
+So far this is **your own experience only**. It's an assumption, not validated. Testing it with other casual traders is out of scope for the course project (see §8, Q3).
 
 ## 2. Hypothesis
 
@@ -84,7 +86,7 @@ Each story has a "Done when" test.
 - **Only Buy-labelled stocks get money.** Any budget not placed stays as cash.
 - **Fractional shares are allowed in both markets** (your decision). Consequence: Bursa trades in 100-share board lots and most brokers don't sell fractions, so you round at your broker. **Rounding down keeps the "inside budget" test true; rounding up breaks it.**
 - **Fees:** one setting per market (% or flat per trade), defaulting to 0, and subtracted before allocating.
-- **Risk levels.** *Proposed defaults, to tune after the first two weeks:*
+- **Risk levels.** *Proposed defaults, not tuned (no trial period in the course project):*
 
 | | Max per stock | Volatility allowed (annualised) | Cash kept |
 |---|---|---|---|
@@ -137,15 +139,15 @@ This is how "chat" exists in v1, without building chat into the app. It runs loc
 
 | Metric | Definition | Baseline | Target / limit |
 |---|---|---|---|
-| **Follow-through rate** (primary) | Share of counted recommendations (see §5) acted on within 3 trading days | Set by the first 2 weeks of journal entries | ≥ 30% by week 4 |
-| **Missed-gain** | 20-trading-day return of ignored recommendations, minus the return of what you did instead | Set by the first 2 weeks | Shrinks over time |
+| **Follow-through rate** (primary) | Share of counted recommendations (see §5) acted on within 3 trading days | Not set (no trial) | Original intent: ≥ 30% by week 4 |
+| **Missed-gain** | 20-trading-day return of ignored recommendations, minus the return of what you did instead | Not set (no trial) | Original intent: shrinks over time |
 | **Guardrail** | Return of followed trades vs. the market's index (^GSPC or ^KLSE) over the same holding window | n/a | Must not be lower |
 
 ## 8. Answers to your open questions
 
-- **Q1. What number stands for "missing a good trade", what is it today, and what must not get worse?** Missed-gain (§7) stands for it. Its current value is unknown; the first 2 weeks of journal entries set it. What must not get worse is the guardrail: followed trades must not underperform the index.
-- **Q2. What cheap test shows whether you act on a recommendation, and what result would make you stop?** Use v1 for **4 weeks**. Stop or rethink if follow-through stays **below 30%**, or if followed trades **underperform the index**.
-- **Q3. Do other casual traders hit the same decision block?** It's your experience only so far. Before adding features beyond v1, ask **3–5 casual-trader friends** to try it and record whether they hit the same block.
+- **Q1. What number stands for "missing a good trade", what is it today, and what must not get worse?** Missed-gain (§7) stands for it. Its current value is unknown, and no baseline will be collected for the course project. The original plan was to set it from the first 2 weeks of journal entries. What must not get worse is the guardrail: followed trades must not underperform the index.
+- **Q2. What cheap test shows whether you act on a recommendation, and what result would make you stop?** *Original intent, now out of scope:* use v1 for **4 weeks**, and stop or rethink if follow-through stays **below 30%**, or if followed trades **underperform the index**. The course project does not run this trial.
+- **Q3. Do other casual traders hit the same decision block?** It's your experience only so far. *Original intent, now out of scope:* before adding features beyond v1, ask **3–5 casual-trader friends** to try it and record whether they hit the same block.
 
 ## 9. Not building (v1)
 
@@ -170,14 +172,14 @@ This is how "chat" exists in v1, without building chat into the app. It runs loc
 | # | Item | Why it matters | What to do |
 |---|---|---|---|
 | R1 | **OpenCode Go terms vs. this use** | The [terms](https://opencode.ai/legal/terms-of-service) say Go is for your own internal use and bar programmatically extracting or storing significant output. They also say Go is built for coding agents and its traffic is monitored for abuse. Caching reasons for the day, and saving a reason with a journal entry, may conflict with this. | Confirm with OpenCode support before building. Keep saved output minimal. The fixed-text fallback is the safety net. |
-| R2 | **Go chat endpoint is unconfirmed** | The docs give only the base `https://opencode.ai/inference/go`. Third-party docs use `/zen/go/v1/chat/completions` and require the OpenCode user agent and `x-opencode-session` headers ([docs](https://opencode.ai/v2/docs/console/go/)). | Run a first spike: one call from a script, before any UI work. |
+| R2 | **Go chat endpoint** (resolved by spike S1) | The docs give only the base `https://opencode.ai/inference/go`. Third-party docs use `/zen/go/v1/chat/completions` and require the OpenCode user agent and `x-opencode-session` headers ([docs](https://opencode.ai/v2/docs/console/go/)). | **Resolved 2026-12-03:** `https://opencode.ai/inference/go/openai/v1/chat/completions` works with model `deepseek-v4.1-flash`, a custom user agent and an `x-opencode-session` header. A 25-stock batch takes 25–36 s. |
 | R3 | **Yahoo data is unofficial** | yfinance data is "for personal use only" and can be rate-limited or change without notice. The MCP server is early-stage. | Pin the version, cache per day, and keep the fallback server ready. Single-user local use fits the terms. |
 | R4 | **Fractional shares on Bursa** | Most Bursa brokers sell only whole board lots, so a suggestion may not be buyable exactly as shown. | You round at the broker. Rounding down keeps you inside the budget. |
-| O1 | Risk-level numbers | The values in §5 are proposals. | Tune them after the 2-week baseline. |
-| O2 | Curated stock lists | The exact 25 names per market aren't chosen yet. | Pick them before build. |
-| O3 | Sector data source | The concentration warning needs a sector per stock. | Check that `get_rich_quote` returns a sector for `.KL` tickers; if not, store sector in the curated list. |
-| O4 | Validation beyond you | The hypothesis has been tested on one person. | Run the 3–5 friends test after the 4-week run. |
+| O1 | Risk-level numbers | The values in §5 are proposals. | Not tuned in the course project. They stay as proposed. |
+| O2 | Curated stock lists | **Resolved 2026-12-03:** the 25 largest S&P 500 companies and the 30 FBM KLCI constituents. | The KLCI grows from 30 to 50 stocks on 2026-12-21, so the Bursa list needs re-seeding after that. |
+| O3 | Sector data source | The concentration warning needs a sector per stock. | **Resolved by spike S2:** `get_rich_quote` has no sector, so sectors are stored in the curated seed list. |
+| O4 | Validation beyond you | The hypothesis has been tested on one person. | Out of scope for the course project. |
 
 ## 11. Next step
 
-Next is architecture: the stack, the indicator formulas, storage, and the MCP client and server design. Do that with `plan-architecture`, starting with the R2 spike.
+v1 is built (see [ARCHITECTURE.md](ARCHITECTURE.md) and the README). Spikes S1 and S2 passed: the Go endpoint works (R2 resolved) and the Yahoo MCP server covers US and Bursa. Spike S3, the label sanity check, failed on label stability and buy-vs-sell returns, so the labelling rule is known to be rough; results are in `spikes/RESULTS.md`. R1, whether the OpenCode terms allow this use, is still unconfirmed.
