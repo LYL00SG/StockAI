@@ -139,16 +139,21 @@ export function buildPortfolio(input: BuildInput): BuildResult {
   const cashMinor = budgetMinor - spent;
 
   // 9. Sector concentration, as a share of the money actually invested.
-  const invested = lines.reduce((s, l) => s + l.costMinor, 0);
-  const bySector = new Map<string, number>();
-  for (const l of lines) bySector.set(l.sector, (bySector.get(l.sector) ?? 0) + l.costMinor);
-  const sectorWarnings: SectorWarning[] = [];
-  for (const [sector, cost] of bySector) {
-    if (invested > 0 && cost * 10000 > SECTOR_WARN_BP * invested) {
-      sectorWarnings.push({ sector, shareBp: Math.floor((cost * 10000) / invested) });
-    }
-  }
-  sectorWarnings.sort((a, b) => b.shareBp - a.shareBp);
+  const sectorWarnings = computeSectorWarnings(lines.map((l) => ({ sector: l.sector, amountMinor: l.costMinor })));
 
   return { lines, cashMinor, sectorWarnings };
+}
+
+/** Sectors holding strictly more than SECTOR_WARN_BP of the total. Shared by suggestions and holdings (PRD story 9). */
+export function computeSectorWarnings(items: { sector: string; amountMinor: number }[]): SectorWarning[] {
+  const total = items.reduce((s, i) => s + i.amountMinor, 0);
+  const bySector = new Map<string, number>();
+  for (const i of items) bySector.set(i.sector, (bySector.get(i.sector) ?? 0) + i.amountMinor);
+  const warnings: SectorWarning[] = [];
+  for (const [sector, amount] of bySector) {
+    if (total > 0 && amount * 10000 > SECTOR_WARN_BP * total) {
+      warnings.push({ sector, shareBp: Math.floor((amount * 10000) / total) });
+    }
+  }
+  return warnings.sort((a, b) => b.shareBp - a.shareBp);
 }
