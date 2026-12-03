@@ -1,0 +1,20 @@
+{
+  "symbol": "1155.KL",
+  "currentPrice": 10.28,
+  "previousClose": 10.32,
+  "absoluteChange": -0.03999996,
+  "percentChange": -0.38759655,
+  "open": 10.32,
+  "dayHigh": 10.34,
+  "dayLow": 10.28,
+  "volume": 4009400,
+  "marketStatus": "REGULAR",
+  "currency": "MYR",
+  "exchange": "KLS",
+  "timestamp": "2026-12-03T04:29:59+00:00",
+  "source": {
+    "provider": "Yahoo Finance",
+    "endpoint": "info",
+    "fetchedAt": "2026-12-03T06:30:17.513933+00:00"
+  }
+}

@@ -1,0 +1,338 @@
+[
+  {
+    "symbol": "AAPL",
+    "tag": "adj",
+    "bars": 1254,
+    "first": "2021-12-03",
+    "last": "2026-12-02",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-03",
+      "Open": 160.09221982292834,
+      "High": 161.0097120407295,
+      "Low": 155.89518887627779,
+      "Close": 157.96441650390625,
+      "Volume": 118023100,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "AAPL",
+    "tag": "raw",
+    "bars": 1254,
+    "first": "2021-12-03",
+    "last": "2026-12-02",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Adj Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-03",
+      "Open": 164.02000427246094,
+      "High": 164.9600067138672,
+      "Low": 159.72000122070312,
+      "Close": 161.83999633789062,
+      "Adj Close": 157.96441650390625,
+      "Volume": 118023100,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "MSFT",
+    "tag": "adj",
+    "bars": 1254,
+    "first": "2021-12-03",
+    "last": "2026-12-02",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-03",
+      "Open": 318.58733178813094,
+      "High": 319.2686896978071,
+      "Low": 305.1909145457958,
+      "Close": 309.9698791503906,
+      "Volume": 41779300,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "MSFT",
+    "tag": "raw",
+    "bars": 1254,
+    "first": "2021-12-03",
+    "last": "2026-12-02",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Adj Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-03",
+      "Open": 331.989990234375,
+      "High": 332.70001220703125,
+      "Low": 318.0299987792969,
+      "Close": 323.010009765625,
+      "Adj Close": 309.96990966796875,
+      "Volume": 41779300,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "1155.KL",
+    "tag": "adj",
+    "bars": 1224,
+    "first": "2021-12-06",
+    "last": "2026-12-03",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-06",
+      "Open": 5.817637464651182,
+      "High": 5.883497624661429,
+      "Low": 5.795684310607161,
+      "Close": 5.8469085693359375,
+      "Volume": 6915900,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "1155.KL",
+    "tag": "raw",
+    "bars": 1224,
+    "first": "2021-12-06",
+    "last": "2026-12-03",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Adj Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-06",
+      "Open": 7.949999809265137,
+      "High": 8.039999961853027,
+      "Low": 7.920000076293945,
+      "Close": 7.989999771118164,
+      "Adj Close": 5.846909523010254,
+      "Volume": 6915900,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "5347.KL",
+    "tag": "adj",
+    "bars": 1224,
+    "first": "2021-12-06",
+    "last": "2026-12-03",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-06",
+      "Open": 7.472695262660272,
+      "High": 7.4808179435885425,
+      "Low": 7.326490879058838,
+      "Close": 7.326490879058838,
+      "Volume": 14040500,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "5347.KL",
+    "tag": "raw",
+    "bars": 1224,
+    "first": "2021-12-06",
+    "last": "2026-12-03",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Adj Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-06",
+      "Open": 9.199999809265137,
+      "High": 9.210000038146973,
+      "Low": 9.020000457763672,
+      "Close": 9.020000457763672,
+      "Adj Close": 7.326490879058838,
+      "Volume": 14040500,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "^GSPC",
+    "tag": "adj",
+    "bars": 1254,
+    "first": "2021-12-03",
+    "last": "2026-12-02",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-03",
+      "Open": 4589.490234375,
+      "High": 4608.02978515625,
+      "Low": 4495.1201171875,
+      "Close": 4538.43017578125,
+      "Volume": 5240070000,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "^GSPC",
+    "tag": "raw",
+    "bars": 1254,
+    "first": "2021-12-03",
+    "last": "2026-12-02",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Adj Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-03",
+      "Open": 4589.490234375,
+      "High": 4608.02978515625,
+      "Low": 4495.1201171875,
+      "Close": 4538.43017578125,
+      "Adj Close": 4538.43017578125,
+      "Volume": 5240070000,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "^KLSE",
+    "tag": "adj",
+    "bars": 1224,
+    "first": "2021-12-06",
+    "last": "2026-12-03",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-06",
+      "Open": 1503.6600341796875,
+      "High": 1503.760009765625,
+      "Low": 1483.449951171875,
+      "Close": 1483.449951171875,
+      "Volume": 210885300,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  },
+  {
+    "symbol": "^KLSE",
+    "tag": "raw",
+    "bars": 1224,
+    "first": "2021-12-06",
+    "last": "2026-12-03",
+    "keys": [
+      "Date",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Adj Close",
+      "Volume",
+      "Dividends",
+      "Stock Splits"
+    ],
+    "sample": {
+      "Date": "2021-12-06",
+      "Open": 1503.6600341796875,
+      "High": 1503.760009765625,
+      "Low": 1483.449951171875,
+      "Close": 1483.449951171875,
+      "Adj Close": 1483.449951171875,
+      "Volume": 210885300,
+      "Dividends": 0,
+      "Stock Splits": 0
+    }
+  }
+]
