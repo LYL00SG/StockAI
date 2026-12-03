@@ -34,6 +34,7 @@ export function SuggestionResult({ s }: { s: SuggestionView }) {
       ))}
 
       {s.lines.length > 0 && (
+        <div className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -89,6 +90,50 @@ export function SuggestionResult({ s }: { s: SuggestionView }) {
             </TableRow>
           </TableFooter>
         </Table>
+        </div>
+      )}
+
+      {/* Phones: the 7-column table does not fit, so each line stacks and Track stays reachable. */}
+      {s.lines.length > 0 && (
+        <div className="md:hidden">
+          <ul className="divide-y rounded-lg border">
+            {s.lines.map((l) => (
+              <li key={l.id} className="space-y-2 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-medium">{l.name}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {l.ticker} · {l.sector}
+                    </div>
+                  </div>
+                  <TrackButton lineId={l.id} status={l.recommendationStatus ?? (l.tracked ? "pending" : null)} />
+                </div>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                  <dt className="text-muted-foreground">Of budget</dt>
+                  <dd className="text-right tabular-nums">{formatPct(l.costMinor / s.budgetMinor, 1).replace("+", "")}</dd>
+                  <dt className="text-muted-foreground">Quantity</dt>
+                  <dd className="text-right tabular-nums">{formatQty(l.qtyMicro)}</dd>
+                  <dt className="text-muted-foreground">Price</dt>
+                  <dd className="text-right tabular-nums">{formatPrice(l.price, market)}</dd>
+                  <dt className="text-muted-foreground">Cost</dt>
+                  <dd className="text-right tabular-nums">{formatMoney(l.costMinor, market)}</dd>
+                  <dt className="text-muted-foreground">Fee</dt>
+                  <dd className="text-right tabular-nums">{formatMoney(l.feeMinor, market)}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+            <dt>Invested</dt>
+            <dd className="text-right tabular-nums">{formatMoney(invested, market)}</dd>
+            <dt>Fees</dt>
+            <dd className="text-right tabular-nums">{formatMoney(fees, market)}</dd>
+            <dt>Kept as cash</dt>
+            <dd className="text-right tabular-nums">{formatMoney(s.cashMinor, market)}</dd>
+            <dt className="font-medium">Total (never more than your budget)</dt>
+            <dd className="text-right font-medium tabular-nums">{formatMoney(invested + fees + s.cashMinor, market)}</dd>
+          </dl>
+        </div>
       )}
 
       {s.lines.length === 0 && (

@@ -6,8 +6,15 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-buy: var(--buy);
+  --color-buy-foreground: var(--buy-foreground);
+  --color-sell: var(--sell);
+  --color-sell-foreground: var(--sell-foreground);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
+  --color-focus: var(--focus);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -66,7 +73,15 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.55 0.17 258);
+  /* Semantic colours. Buy/sell/warn carry ADVICE and status only, never price direction. */
+  --buy: oklch(0.94 0.06 158);
+  --buy-foreground: oklch(0.36 0.09 158);
+  --sell: oklch(0.94 0.04 25);
+  --sell-foreground: oklch(0.42 0.15 27);
+  --warn: oklch(0.95 0.07 88);
+  --warn-foreground: oklch(0.38 0.08 70);
+  --focus: oklch(0.5 0.19 258);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -101,7 +116,14 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: oklch(0.7 0.14 250);
+  --buy: oklch(0.32 0.07 158);
+  --buy-foreground: oklch(0.86 0.13 158);
+  --sell: oklch(0.32 0.08 25);
+  --sell-foreground: oklch(0.86 0.1 25);
+  --warn: oklch(0.33 0.07 82);
+  --warn-foreground: oklch(0.87 0.11 90);
+  --focus: oklch(0.75 0.14 250);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -126,5 +148,22 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  /* Utilities such as shadcn's outline-none still win; those components draw their own ring from --ring. */
+  :where(a, button, summary, select, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (max-width: 767px) {
+    button,
+    select,
+    input:not([type="checkbox"]):not([type="radio"]),
+    nav a {
+      min-height: 2.5rem;
+    }
   }
 }

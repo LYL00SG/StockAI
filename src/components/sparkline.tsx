@@ -1,4 +1,4 @@
-/** Tiny hand-rolled SVG trend line (about 80x24). Green if it ended above where it started, red if below. */
+/** Tiny hand-rolled SVG trend line (about 80x24). Neutral colour: red and green are reserved for Buy/Sell advice. */
 export function Sparkline({ values, width = 80, height = 24 }: { values: number[]; width?: number; height?: number }) {
   if (values.length < 2) {
     return <span className="text-xs text-muted-foreground" aria-label="No trend data">–</span>;
@@ -22,7 +22,7 @@ export function Sparkline({ values, width = 80, height = 24 }: { values: number[
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={up ? "Price trending up over 3 months" : "Price trending down over 3 months"}
-      className={up ? "text-emerald-600" : "text-red-600"}
+      className="text-muted-foreground"
     >
       <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
     </svg>

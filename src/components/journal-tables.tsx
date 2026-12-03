@@ -3,16 +3,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { JournalRecommendation, JournalTrade } from "@/core/queries/journal";
 import type { Market, RecStatus } from "@/core/types";
 import { formatDate, formatMoney, formatPct, formatPrice, formatQty } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 const STATUS: Record<RecStatus, { text: string; className: string }> = {
   pending: { text: "Pending", className: "bg-secondary text-secondary-foreground" },
-  followed: { text: "Followed", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" },
-  against: { text: "Went against", className: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300" },
-  ignored: { text: "Ignored", className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300" },
+  followed: { text: "Followed", className: "bg-buy text-buy-foreground" },
+  against: { text: "Went against", className: "bg-sell text-sell-foreground" },
+  ignored: { text: "Ignored", className: "bg-warn text-warn-foreground" },
 };
-
-const tone = (x: number | null) => (x === null || x === 0 ? "" : x > 0 ? "text-emerald-600" : "text-red-600");
 
 function WhatIf({ rec }: { rec: JournalRecommendation }) {
   const { ifFollowed, whatYouDid } = rec.whatIf;
@@ -22,7 +19,7 @@ function WhatIf({ rec }: { rec: JournalRecommendation }) {
   return (
     <div className="space-y-0.5 text-sm">
       <div>
-        If followed: <span className={cn("tabular-nums", tone(ifFollowed))}>{formatPct(ifFollowed)}</span>
+        If followed: <span className="tabular-nums">{formatPct(ifFollowed)}</span>
       </div>
       <div className="text-muted-foreground">
         What you did: <span className="tabular-nums">{whatYouDid === null ? "–" : formatPct(whatYouDid)}</span>
@@ -116,7 +113,7 @@ export function TradesTable({ rows, market }: { rows: JournalTrade[]; market: Ma
             <TableCell className="text-right tabular-nums">{formatQty(t.qtyMicro)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatPrice(t.price, market)}</TableCell>
             <TableCell className="text-right tabular-nums">{formatMoney(t.feeMinor, market)}</TableCell>
-            <TableCell className={cn("text-right tabular-nums", tone(t.outcome))}>{t.outcome === null ? "–" : formatPct(t.outcome)}</TableCell>
+            <TableCell className="text-right tabular-nums">{t.outcome === null ? "–" : formatPct(t.outcome)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

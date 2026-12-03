@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import type { Market } from "@/core/types";
 import { cn } from "@/lib/utils";
 
@@ -29,11 +30,11 @@ export function NavBar({ market }: { market: Market }) {
   return (
     <header className="border-b">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="text-base font-semibold tracking-tight">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <Link href="/" className="inline-flex min-h-10 items-center text-base font-semibold tracking-tight">
             StockAI
           </Link>
-          <nav className="flex items-center gap-1 text-sm" aria-label="Main">
+          <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Main">
             {LINKS.map((l) => {
               const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
               return (
@@ -52,6 +53,7 @@ export function NavBar({ market }: { market: Market }) {
             })}
           </nav>
         </div>
+        <div className="flex items-center gap-2">
         <div role="group" aria-label="Market" className="inline-flex rounded-lg border p-0.5 text-sm">
           {(["US", "MY"] as const).map((m) => (
             <button
@@ -67,6 +69,8 @@ export function NavBar({ market }: { market: Market }) {
               {m === "US" ? "US" : "Bursa"}
             </button>
           ))}
+        </div>
+        <ThemeToggle />
         </div>
       </div>
     </header>

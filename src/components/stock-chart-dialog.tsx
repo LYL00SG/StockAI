@@ -9,8 +9,16 @@ import type { ChartData, ChartRange } from "@/core/queries/chart";
 import type { StockRow } from "@/core/queries/dashboard";
 import type { Market } from "@/core/types";
 import { formatPrice } from "@/lib/format";
+import { useDarkMode } from "@/lib/use-dark-mode";
 
 const RANGES: ChartRange[] = ["1M", "3M", "1Y"];
+
+// lightweight-charts cannot parse oklch(), so the chart gets hex/rgba values that mirror the theme tokens.
+// Neutral line: red and green are reserved for Buy/Sell advice.
+const CHART_COLORS = {
+  light: { text: "#52525b", grid: "rgba(0,0,0,0.08)", line: "#18181b" },
+  dark: { text: "#a1a1aa", grid: "rgba(255,255,255,0.1)", line: "#fafafa" },
+} as const;
 
 /** 1M / 3M / 1Y price chart (story 4). lightweight-charts touches `window`, so it is imported inside an effect. */
 export function StockChartDialog({ stock, market, onClose }: { stock: StockRow | null; market: Market; onClose: () => void }) {
@@ -18,6 +26,7 @@ export function StockChartDialog({ stock, market, onClose }: { stock: StockRow |
   // The last finished request, tagged with the key it was for. Anything for another stock/range counts as "loading".
   const [result, setResult] = useState<{ key: string; data?: ChartData; error?: string } | null>(null);
   const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const dark = useDarkMode();
   const key = stock ? `${stock.ticker}:${range}` : null;
   const data = result?.key === key ? (result.data ?? null) : null;
   const error = result?.key === key ? (result.error ?? null) : null;
@@ -45,18 +54,17 @@ export function StockChartDialog({ stock, market, onClose }: { stock: StockRow |
     let remove: (() => void) | undefined;
     import("lightweight-charts").then(({ createChart, LineSeries, ColorType }) => {
       if (disposed) return;
-      const up = data.points[data.points.length - 1].close >= data.points[0].close;
+      const colors = dark ? CHART_COLORS.dark : CHART_COLORS.light;
       const chart = createChart(el, {
         height: 260,
         autoSize: true,
-        // A fixed mid-grey reads on light and dark. (Not getComputedStyle: Tailwind colours come back as
-        // lab()/oklch(), which lightweight-charts cannot parse.) The attribution link is in the dialog footer.
-        layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#71717a", attributionLogo: false },
-        grid: { vertLines: { visible: false }, horzLines: { color: "rgba(128,128,128,0.15)" } },
+        // The attribution link is in the dialog footer.
+        layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: colors.text, attributionLogo: false },
+        grid: { vertLines: { visible: false }, horzLines: { color: colors.grid } },
         rightPriceScale: { borderVisible: false },
         timeScale: { borderVisible: false },
       });
-      const series = chart.addSeries(LineSeries, { color: up ? "#059669" : "#dc2626", lineWidth: 2 });
+      const series = chart.addSeries(LineSeries, { color: colors.line, lineWidth: 2 });
       series.setData(data.points.map((p) => ({ time: p.date, value: p.close })));
       chart.timeScale().fitContent();
       remove = () => chart.remove();
@@ -65,7 +73,7 @@ export function StockChartDialog({ stock, market, onClose }: { stock: StockRow |
       disposed = true;
       remove?.();
     };
-  }, [el, data]);
+  }, [el, data, dark]);
 
   return (
     <Dialog open={stock !== null} onOpenChange={(o) => !o && onClose()}>
