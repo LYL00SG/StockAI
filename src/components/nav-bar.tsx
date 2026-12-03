@@ -31,7 +31,19 @@ export function NavBar({ market }: { market: Market }) {
     <header className="border-b">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link href="/" className="inline-flex min-h-10 items-center text-base font-semibold tracking-tight">
+          <Link href="/" className="inline-flex min-h-10 items-center gap-2 text-base font-semibold tracking-tight">
+            {/* Aiyo, inline SVG so tile follows light/dark theme, otherwise dark tile disappear on dark page lah */}
+            <svg viewBox="0 0 96 96" width="24" height="24" aria-hidden="true">
+              <rect width="96" height="96" rx="22" className="fill-foreground" />
+              <path
+                d="M66 36C62 26 34 26 34 40C34 54 62 44 62 58C62 72 34 70 30 60"
+                fill="none"
+                strokeWidth="9"
+                strokeLinecap="round"
+                className="stroke-background"
+              />
+              <circle cx="70" cy="24" r="7" fill="#0a6cf0" />
+            </svg>
             StockAI
           </Link>
           <nav className="flex flex-wrap items-center gap-1 text-sm" aria-label="Main">
