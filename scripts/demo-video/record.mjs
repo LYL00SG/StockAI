@@ -55,9 +55,9 @@ const OVERLAY = String.raw`(() => {
     const badge = mk('__badge'); badge.textContent = 'Demo data \u00b7 trades are simulated';
     const cur = mk('__cur', '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M5 3 L5 21 L10 16.5 L13.5 24 L16.5 22.6 L13.2 15.3 L20 15 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>');
     const cards = {
-      title: mk('__card', '<img src="/logo/stockai-logo-light.svg" style="height:76px" alt=""><h1 class="__line">A calm short list for casual traders</h1><p class="__line" style="font-size:30px;color:#52525b">One label. One plain reason. Every stock.</p>'),
+      title: mk('__card', '<img src="/logo/stockai-logo-light.svg" style="height:76px;transform:translateX(51px)" alt=""><h1 class="__line">A calm short list for casual traders</h1><p class="__line" style="font-size:30px;color:#52525b">One label. One plain reason. Every stock.</p>'),
       problem: mk('__card', '<h1 class="__line" style="font-size:72px">Too many stocks.</h1><h1 class="__line" style="font-size:72px">Too many numbers.</h1><h1 class="__line" style="font-size:72px;color:#fca5a5">Still no decision.</h1>'),
-      outro: mk('__card', '<img src="/logo/stockai-logo-light.svg" style="height:84px" alt=""><h1 class="__line">Decide with a calm short list.</h1><p class="__line" style="font-size:28px;color:#52525b">StockAI. One label and one plain reason for every stock.</p><p class="__line" style="font-size:19px;color:#71717a;margin-top:26px">Educational tool, not financial advice. Demo data and trades are simulated.</p>'),
+      outro: mk('__card', '<img src="/logo/stockai-logo-light.svg" style="height:84px;transform:translateX(56px)" alt=""><h1 class="__line">Decide with a calm short list.</h1><p class="__line" style="font-size:28px;color:#52525b">StockAI. One label and one plain reason for every stock.</p><p class="__line" style="font-size:19px;color:#71717a;margin-top:26px">Educational tool, not financial advice. Demo data and trades are simulated.</p>'),
     };
     cards.title.style.cssText += ';background:#fafafa;color:#0a0a0a';
     cards.problem.style.cssText += ';background:#0a0a0a;color:#fafafa';
@@ -129,6 +129,9 @@ async function connect() {
 }
 
 const t0 = Date.now();
+// When each caption/card appeared (epoch seconds). Written to cues.json so a voiceover can be timed to them.
+const cues = [];
+const mark = (name) => cues.push({ name, epoch: Date.now() / 1000 });
 const log = (m) => console.error(`[${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s] ${m}`);
 
 async function main() {
@@ -209,7 +212,10 @@ async function main() {
       await sleep(180);
       await click();
     };
-    const caption = (t, pos) => ev(`window.__demo.caption(${JSON.stringify(t)}, ${JSON.stringify(pos ?? null)})`);
+    const caption = (t, pos) => {
+      if (t) mark(t);
+      return ev(`window.__demo.caption(${JSON.stringify(t)}, ${JSON.stringify(pos ?? null)})`);
+    };
     const highlight = (expr) => ev(`window.__demo.hl(${expr ?? 'null'})`);
     const smallestWith = (...res) => `(() => { const m = [...document.querySelectorAll('div,section,article')].filter(e => ${res.map((r) => `${r}.test(e.innerText)`).join(' && ')}); return m.sort((a,b) => a.innerText.length - b.innerText.length)[0]; })()`;
     const scrollTo = (expr, block = 'center') => ev(`(${expr}).scrollIntoView({behavior:'smooth', block:'${block}'})`);
@@ -226,13 +232,15 @@ async function main() {
     await waitFor(`document.querySelector('table') && /Since your last visit/.test(document.body.innerText)`, 'dashboard + banner');
     await send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
     log('recording');
+    mark('card:title');
 
     // 1. Title card (the page loaded under it already)
-    await sleep(4600);
+    await sleep(5400);
     await ev(`window.__demo.card('title', false)`);
     await sleep(900);
 
     // 2. The problem
+    mark('card:problem');
     await ev(`window.__demo.card('problem', true)`);
     await sleep(6200);
     await ev(`window.__demo.card('problem', false)`);
@@ -243,7 +251,7 @@ async function main() {
     await sleep(500);
     await caption('Open StockAI. See what changed since your last visit.');
     await highlight(smallestWith('/Since your last visit/', '/Buy/')); // the whole banner box, not just its title line
-    await sleep(3600);
+    await sleep(4600);
     await caption('Your holdings, next to the market.');
     await highlight(smallestWith('/Holdings value/', '/Your return/'));
     await sleep(3600);
@@ -318,27 +326,32 @@ async function main() {
     await caption(null);
     await ev(`window.__demo.badge(false); window.__demo.cursor(${cx}, ${cy}, false)`);
     await sleep(500);
+    mark('card:outro');
     await ev(`window.__demo.card('outro', true)`);
-    await sleep(6500);
+    await sleep(8600);
     log('stopping');
+    // Frames only arrive when the picture changes, so a still end card has no later frame to end it:
+    // the last frame must last until recording actually stopped, or the final hold is cut short.
+    const stopEpoch = Date.now() / 1000;
     await send('Page.stopScreencast');
     await sleep(500);
 
     // ---- encode: rebuild real timing from the frame timestamps
     const list = [];
     for (let i = 0; i < frames.length; i++) {
-      const next = frames[i + 1]?.ts ?? frames[i].ts + 0.5;
+      const next = frames[i + 1]?.ts ?? Math.max(frames[i].ts + 0.5, stopEpoch);
       list.push(`file '${frames[i].name}'`, `duration ${Math.max(0.001, next - frames[i].ts).toFixed(4)}`);
     }
     list.push(`file '${frames[frames.length - 1].name}'`);
     writeFileSync(join(FRAMES, 'list.txt'), list.join('\n'));
-    const total = frames[frames.length - 1].ts - frames[0].ts + 0.5;
+    const total = Math.max(frames[frames.length - 1].ts + 0.5, stopEpoch) - frames[0].ts;
+    writeFileSync(join(FRAMES, 'cues.json'), JSON.stringify(cues.map((c) => ({ name: c.name, t: Math.max(0, +(c.epoch - frames[0].ts).toFixed(2)) })), null, 1));
     log(`captured ${frames.length} frames, ${total.toFixed(1)}s`);
 
     mkdirSync(resolve(OUT, '..'), { recursive: true });
     const ff = spawnSync(
       'ffmpeg',
-      ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-vf', 'fps=30,scale=1920:1080:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-movflags', '+faststart', OUT],
+      ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-t', (total + 1).toFixed(3), '-vf', 'fps=30,tpad=stop_mode=clone:stop_duration=1,scale=1920:1080:flags=lanczos:in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', OUT],
       { cwd: FRAMES, stdio: 'inherit' },
     );
     if (ff.status !== 0) throw new Error('ffmpeg failed');
